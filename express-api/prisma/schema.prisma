@@ -2,7 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url = env("postgresql://neondb_owner:npg_bLcwJsChI27X@ep-patient-meadow-bi3ay6f4-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require")
 }
 model User {
