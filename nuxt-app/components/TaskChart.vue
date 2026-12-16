@@ -1,0 +1,3 @@
+<script setup lang="ts">
+import VChart from 'vue-echarts';import {use} from 'echarts/core';import {CanvasRenderer} from 'echarts/renderers';import {PieChart} from 'echarts/charts';import {TooltipComponent,LegendComponent} from 'echarts/components';use([CanvasRenderer,PieChart,TooltipComponent,LegendComponent]);const props=defineProps<{open:number}>();const option=computed(()=>({tooltip:{trigger:'item'},color:['#5b55d6'],series:[{type:'pie',radius:['65%','85%'],label:{show:true,position:'center',formatter:String(props.open),fontSize:32,fontWeight:600},data:[{name:'Open / overdue',value:props.open}],stillShowZeroSum:true}]}))
+</script><template><VChart class="chart" :option="option" autoresize/></template>

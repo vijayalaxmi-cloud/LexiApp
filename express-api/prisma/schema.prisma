@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  name String
+  passwordHash String
+  role String @default("MEMBER")
+  createdAt DateTime @default(now())
+}
+model Customer {
+  id Int @id @default(autoincrement())
+  name String
+  email String
+  company String @default("")
+  status String @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders Order[]
+  invoices Invoice[]
+  crmContact CrmContact?
+}
+model Product {
+  id Int @id @default(autoincrement())
+  name String
+  sku String @unique
+  priceCents Int
+  stock Int
+  brand String @default("")
+  category String @default("")
+  details String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Order {
+  id Int @id @default(autoincrement())
+  reference String @unique
+  customerId Int
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  amountCents Int
+  status String @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Invoice {
+  id Int @id @default(autoincrement())
+  reference String @unique
+  customerId Int
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  amountCents Int
+  status String @default("DRAFT")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Task {
+  id Int @id @default(autoincrement())
+  title String
+  description String @default("")
+  dueAt DateTime
+  status String @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Attachment {
+  id Int @id @default(autoincrement())
+  name String
+  key String @unique
+  mime String
+  size Int
+  storage String
+  createdAt DateTime @default(now())
+}
+model Event {
+  id Int @id @default(autoincrement())
+  topic String
+  payload String
+  createdAt DateTime @default(now())
+}
+
+model PipelineItem {
+  id Int @id @default(autoincrement())
+  kind String
+  stage String
+  title String
+  customer String @default("")
+  assignee String @default("")
+  priority String @default("NORMAL")
+  amountCents Int @default(0)
+  notes String @default("")
+  team String @default("")
+  tag String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  source String @default("UNASSIGNED")
+  horizon String @default("UNSPECIFIED")
+  expectedClose String @default("")
+  expectedDelivery String @default("")
+  probability Int @default(0)
+  outcome String @default("")
+  contactEmail String @default("")
+  contactPhone String @default("")
+  checkpoints String @default("[]")
+  checklist String @default("[]")
+  submittedBy String @default("")
+  stageChangedAt DateTime?
+  linkedOpportunityId Int?
+  linkedOpportunity PipelineItem? @relation("OpportunityWork", fields: [linkedOpportunityId], references: [id], onDelete: SetNull)
+  workItems PipelineItem[] @relation("OpportunityWork")
+  activities PipelineActivity[]
+  @@index([linkedOpportunityId])
+  @@index([kind, stage])
+}
+model SupportConversation {
+  id Int @id @default(autoincrement())
+  ownerId Int
+  title String @default("New conversation")
+  status String @default("OPEN")
+  pending String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages SupportMessage[]
+  @@index([ownerId, updatedAt])
+  @@index([status])
+}
+model SupportMessage {
+  id Int @id @default(autoincrement())
+  conversationId Int
+  conversation SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role String
+  text String
+  feedback String?
+  createdAt DateTime @default(now())
+  @@index([conversationId, id])
+}
+model SaleLog {
+  id Int @id @default(autoincrement())
+  ownerId Int
+  amountCents Int
+  note String @default("")
+  createdAt DateTime @default(now())
+  @@index([ownerId, createdAt])
+}
+
+model PipelineActivity {
+  id Int @id @default(autoincrement())
+  itemId Int
+  item PipelineItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  type String
+  message String
+  actor String
+  fromStage String @default("")
+  toStage String @default("")
+  createdAt DateTime @default(now())
+  @@index([itemId, createdAt])
+}
+model CrmContact {
+  id Int @id @default(autoincrement())
+  customerId Int @unique
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  title String @default("")
+  designation String @default("")
+  tags String @default("")
+  entity String @default("")
+  abn String @default("")
+  phones String @default("[]")
+  emails String @default("[]")
+  websites String @default("[]")
+  street String @default("")
+  city String @default("")
+  state String @default("")
+  owner String @default("")
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,1 @@
+export default defineNuxtRouteMiddleware(to=>{const s=useSession();s.restore();if(to.path!=='/login'&&!s.token.value)return navigateTo('/login');if(to.path==='/login'&&s.token.value)return navigateTo('/')})

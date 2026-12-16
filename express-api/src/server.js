@@ -1,0 +1,14 @@
+import 'dotenv/config';
+import {createServer} from 'node:http';
+import {Server} from 'socket.io';
+import {db} from './db.js';
+import {assertConfig,verify} from './auth.js';
+import {createApp} from './app.js';
+assertConfig();
+const server=createServer(createApp(db));
+const io=new Server(server,{cors:{origin:process.env.FRONTEND_ORIGIN||'http://127.0.0.1:3000'}});
+io.use((socket,next)=>{try{const claims=verify(socket.handshake.auth.token);socket.data.exp=claims.exp;next();}catch{next(new Error('Unauthorized'));}});
+let cursor=(await db.event.aggregate({_max:{id:true}}))._max.id||0,busy=false;
+const timer=setInterval(async()=>{if(busy)return;busy=true;try{for(const socket of io.sockets.sockets.values())if(socket.data.exp<=Date.now()/1000)socket.disconnect(true);const rows=await db.event.findMany({where:{id:{gt:cursor}},orderBy:{id:'asc'},take:100});for(const row of rows){io.emit('change',{id:row.id,topic:row.topic,...JSON.parse(row.payload)});cursor=row.id;}}catch(e){console.error('Event poll failed',e.name);}finally{busy=false;}},1000);
+server.listen(Number(process.env.PORT||4000),()=>console.log('LexiApp API listening'));
+for(const s of ['SIGINT','SIGTERM'])process.on(s,()=>{clearInterval(timer);io.close(async()=>{await db.$disconnect();process.exit(0);});});

@@ -1,0 +1,44 @@
+{
+  "name": "lexiapp-express-api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "worker": "node src/worker.js",
+    "db:generate": "prisma generate",
+    "db:setup": "prisma db push && node prisma/seed.js",
+    "test": "node test/run.js && node test/support.js && node test/crm-policy.js",
+    "test:support": "node test/support.js",
+    "db:demo:crm": "node prisma/seed-crm-demo.js",
+    "test:crm": "node test/crm-policy.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "@prisma/client": "6.19.0",
+    "bcrypt": "^6.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.5.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "socket.io": "^4.8.1",
+    "node-cron": "^4.0.0",
+    "zod": "^3.24.2",
+    "multer": "^2.0.2",
+    "sanitize-html": "^2.17.0",
+    "@azure/identity": "^4.6.0",
+    "@azure/keyvault-secrets": "^4.9.0",
+    "@azure/storage-blob": "^12.27.0",
+    "qrcode": "^1.5.4",
+    "marked": "^15.0.0",
+    "ejs": "^3.1.10"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0"
+  }
+}
